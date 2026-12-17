@@ -1,42 +1,34 @@
 # LiquidCode
 
-LiquidCode is an AI coding assistant for Windows and Android, built with Flutter and Dart. The interface uses a Windows 11-inspired Liquid Glass visual style.
+LiquidCode is a friendly AI coding and chat assistant for Windows and Android, built with Flutter and Dart.
 
-## Features
+## AI without an API key
 
-- Glass-inspired responsive interface
-- AI chat through an OpenAI-compatible Chat Completions API
-- Configurable API endpoint, model, and API key
-- Local settings persistence
-- GitHub Actions workflows for Android APK and Windows builds
-- Inno Setup installer script for Windows
+LiquidCode uses [Ollama](https://ollama.com/) by default. Ollama runs an open model locally, so you do not need an API key, account, or paid API subscription.
 
-## Requirements
+1. Install Ollama.
+2. Run `ollama run qwen2.5:3b` in a terminal and wait for the model download.
+3. Keep Ollama running.
+4. Open LiquidCode. The default endpoint is `http://localhost:11434/v1` and the model is `qwen2.5:3b`.
 
-- Flutter stable SDK
-- Dart SDK included with Flutter
-- For Windows installer packaging: Inno Setup 6
+You can change the local endpoint and model in Settings. The assistant has a friendly, respectful Russian-first system instruction and can handle casual conversation as well as coding questions.
 
-## Run locally
+The model download is a one-time step. The first reply may take longer while the model loads.
 
-```bash
-flutter pub get
-flutter run
-```
+## Android note
 
-## Configure AI
-
-Open Settings in the app and enter your OpenAI-compatible API URL, model, and API key. The key is stored locally using SharedPreferences and is not included in the repository.
+On Android, `localhost` means the phone itself. To use Ollama running on a separate computer, set the endpoint in LiquidCode to that computer's reachable local-network address and configure Ollama/network access accordingly. Do not expose the Ollama port to the public internet.
 
 ## Build
 
 ```bash
+flutter pub get
 flutter build apk --release
 flutter build windows --release
 ```
 
-The GitHub Actions workflow builds the Android APK and Windows application. The Windows installer script is in `installer/LiquidCode.iss`.
+GitHub Actions builds Android APK and Windows artifacts. The Windows installer script is in `installer/LiquidCode.iss`.
 
 ## Project status
 
-This is an initial foundation: AI chat and settings are implemented as a starting point. A full IDE (project explorer, code editor, tabs, preview, project generation, and safe code execution) is planned for future development.
+The app currently provides the chat foundation and local-model connection. A full IDE with project explorer, editor tabs, preview, project generation, and safe code execution remains future work.
