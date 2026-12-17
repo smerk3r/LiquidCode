@@ -12,6 +12,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      # Generate the native platform folders; this repository stores the shared Dart source only.
+      - name: Generate Android and Windows platform projects
+        run: flutter create --platforms=android,windows --org=dev.liquidcode --project-name=liquidcode .
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
@@ -26,6 +29,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Generate Android and Windows platform projects
+        run: flutter create --platforms=android,windows --org=dev.liquidcode --project-name=liquidcode .
       - run: flutter pub get
       - run: flutter build windows --release
       - name: Install Inno Setup
@@ -35,6 +40,7 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           & $iscc installer\LiquidCode.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: LiquidCode-Windows-Setup
