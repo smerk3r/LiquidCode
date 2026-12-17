@@ -10,10 +10,8 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final service = SettingsService();
   final base = TextEditingController();
-  final key = TextEditingController();
   final model = TextEditingController();
   bool ready = false;
-  bool obscure = true;
 
   @override
   void initState() {
@@ -21,7 +19,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     service.load().then((v) {
       if (!mounted) return;
       base.text = v['baseUrl']!;
-      key.text = v['apiKey']!;
       model.text = v['model']!;
       setState(() => ready = true);
     });
@@ -29,7 +26,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void dispose() {
-    base.dispose(); key.dispose(); model.dispose();
+    base.dispose();
+    model.dispose();
     super.dispose();
   }
 
@@ -37,31 +35,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     if (!ready) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     return Scaffold(
-      appBar: AppBar(title: const Text('Настройки ИИ')),
+      appBar: AppBar(title: const Text('Настройки LiquidCode')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
-        const Text('Подключение OpenAI-совместимого API',
+        const Text('Локальный ИИ без API-ключа',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        const Text('Укажи адрес API, ключ и название модели. Данные хранятся локально на этом устройстве.'),
+        const Text('LiquidCode подключается к Ollama на этом устройстве. Ключ, регистрация и платная подписка не нужны.'),
         const SizedBox(height: 22),
-        TextField(controller: base, decoration: const InputDecoration(labelText: 'API Base URL')),
-        const SizedBox(height: 14),
-        TextField(controller: model, decoration: const InputDecoration(labelText: 'Модель')),
+        TextField(
+          controller: base,
+          decoration: const InputDecoration(labelText: 'Адрес локального сервера'),
+        ),
         const SizedBox(height: 14),
         TextField(
-          controller: key, obscureText: obscure,
-          decoration: InputDecoration(
-            labelText: 'API-ключ',
-            suffixIcon: IconButton(
-              onPressed: () => setState(() => obscure = !obscure),
-              icon: Icon(obscure ? Icons.visibility : Icons.visibility_off),
-            ),
-          ),
+          controller: model,
+          decoration: const InputDecoration(labelText: 'Название модели'),
         ),
         const SizedBox(height: 22),
         FilledButton.icon(
           onPressed: () async {
-            await service.save(baseUrl: base.text, apiKey: key.text, model: model.text);
+            await service.save(baseUrl: base.text, apiKey: '', model: model.text);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Настройки сохранены')),
@@ -69,11 +62,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             }
           },
           icon: const Icon(Icons.save_outlined),
-          label: const Text('Сохранить настройки'),
+          label: const Text('Сохранить'),
         ),
-        const SizedBox(height: 12),
-        const Text('Совет: не отправляй свой API-ключ другим людям и не добавляй его в GitHub.',
-          style: TextStyle(color: Colors.orangeAccent)),
+        const SizedBox(height: 20),
+        const Text('Первый запуск на Windows',
+          style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        const SelectableText('1. Установи Ollama с https://ollama.com\n2. Открой терминал и выполни: ollama run qwen2.5:3b\n3. Дождись загрузки модели. После этого оставь Ollama запущенной и возвращайся в LiquidCode.'),
+        const SizedBox(height: 10),
+        const Text('Модель работает локально. Скорость зависит от компьютера и объёма оперативной памяти.',
+          style: TextStyle(color: Colors.white60)),
       ]),
     );
   }
